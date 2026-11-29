@@ -25,7 +25,7 @@ class NullQueue extends Queue {
      * @return mixed
      */
     public function push(mixed $job, mixed $data = '', string|null $queue = null): mixed {
-        //
+        return null;
     }
 
     /**
@@ -37,7 +37,7 @@ class NullQueue extends Queue {
      * @return mixed
      */
     public function pushRaw(string $payload, string|null $queue = null, array $options = []): mixed {
-        //
+        return null;
     }
 
     /**
@@ -51,7 +51,7 @@ class NullQueue extends Queue {
      */
     public function later(int $delay, mixed $job, mixed $data = '', string|null $queue = null): mixed
     {
-        //
+        return null;
     }
 
     /**
@@ -62,6 +62,6 @@ class NullQueue extends Queue {
      */
     public function pop(string|null $queue = null): Job|null
     {
-        //
+        return null;
     }
 }
