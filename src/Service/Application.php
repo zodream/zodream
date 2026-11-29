@@ -7,6 +7,7 @@ use Exception;
 use Zodream\Domain\Composer\PackageManifest;
 use Zodream\Infrastructure\Contracts\Application as ApplicationInterface;
 use Zodream\Infrastructure\Contracts\Container;
+use Zodream\Infrastructure\Contracts\Disposable;
 use Zodream\Infrastructure\Contracts\Kernel as KernelInterface;
 use Zodream\Infrastructure\Support\BoundMethod;
 use Zodream\Infrastructure\Support\ServiceProvider;
@@ -253,6 +254,11 @@ class Application implements ApplicationInterface, ArrayAccess {
         $response = $kernel->handle($request, $this->middlewares);
         $response->send();
         $kernel->terminate($request, $response);
+        foreach($this->instances as $item) {
+            if ($item instanceof Disposable) {
+                $item->dispose();
+            }
+        }
     }
 
     public function has(string $abstract): bool

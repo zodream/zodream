@@ -3,12 +3,14 @@ declare(strict_types=1);
 namespace Zodream\Infrastructure\Sync;
 
 use Closure;
+use Override;
 use Zodream\Disk\Directory;
 use ReflectionFunction;
+use Zodream\Infrastructure\Contracts\Disposable;
 
-final class Lock {
+final class Lock implements Disposable {
 
-    private array $_items = [];
+    private array $items = [];
     private readonly Directory $directory;
 
     public function __construct() {
@@ -16,10 +18,10 @@ final class Lock {
     }
 
     private function openFile(string $key): mixed {
-        if (isset($this->_items[$key]) && is_resource($this->_items[$key])) {
-            return $this->_items[$key];
+        if (isset($this->items[$key]) && is_resource($this->items[$key])) {
+            return $this->items[$key];
         }
-        return $this->_items[$key] = fopen($this->directory->file(sha1($key)).'.lock', 'c');
+        return $this->items[$key] = fopen($this->directory->file(sha1($key)).'.lock', 'c');
     }
     /**
      * 加锁，或临时加锁
@@ -45,9 +47,9 @@ final class Lock {
      * @param string $key
      */
     public function unlock(string $key): void {
-        if ($this->_items[$key]) {
-            flock($this->_items[$key], \LOCK_UN);
-            unset($this->_items[$key]);
+        if ($this->items[$key]) {
+            flock($this->items[$key], \LOCK_UN);
+            unset($this->items[$key]);
         }
     }
     /**
@@ -57,5 +59,18 @@ final class Lock {
      */
     public function tryLock(string $key): bool {
         return flock($this->openFile($key), \LOCK_EX);
+    }
+
+    #[Override]
+    public function dispose(): void
+    {
+        foreach ($this->items as $handle) {
+            if (!is_resource($handle)) {
+                continue;
+            }
+            flock($handle, \LOCK_UN);
+            fclose($handle);
+        }
+        $this->items = [];
     }
 }
