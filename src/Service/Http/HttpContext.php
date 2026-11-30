@@ -14,13 +14,9 @@ class HttpContext implements HttpContextInterface, ArrayAccess {
     protected array $instances = [];
 
     protected array $middlewares = [];
-    /**
-     * @var Application
-     */
-    protected Application $app;
 
-    public function __construct(Application $app) {
-        $this->app = $app;
+    public function __construct(
+        protected readonly Application $app) {
     }
 
     public function middleware(mixed ...$middlewares) {

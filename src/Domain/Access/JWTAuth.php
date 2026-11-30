@@ -1,6 +1,5 @@
 <?php
 declare(strict_types = 1);
-
 namespace Zodream\Domain\Access;
 
 use Firebase\JWT\JWT;

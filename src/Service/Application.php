@@ -134,35 +134,30 @@ class Application implements ApplicationInterface, ArrayAccess {
         return $this;
     }
 
-    public function singleton(mixed $abstract, mixed $concrete = null)
-    {
+    public function singleton(mixed $abstract, mixed $concrete = null) {
         $this->bind($abstract, $concrete, true);
         return $this;
     }
 
-    public function singletonIf(mixed $abstract, mixed $concrete = null)
-    {
+    public function singletonIf(mixed $abstract, mixed $concrete = null) {
         if (!$this->has($abstract)) {
             $this->singleton($abstract, $concrete);
         }
         return $this;
     }
 
-    public function instance(string $abstract, mixed $instance)
-    {
+    public function instance(string $abstract, mixed $instance) {
         unset($this->aliases[$abstract]);
         $this->instances[$abstract] = $instance;
         return $this;
     }
 
-    public function transient(mixed $abstract, mixed $concrete = null)
-    {
+    public function transient(mixed $abstract, mixed $concrete = null) {
         $this->bind($abstract, $concrete, false);
         return $this;
     }
 
-    public function transientIf(mixed $abstract, mixed $concrete = null)
-    {
+    public function transientIf(mixed $abstract, mixed $concrete = null) {
         if (!$this->has($abstract)) {
             $this->transient($abstract, $concrete);
         }
@@ -283,7 +278,7 @@ class Application implements ApplicationInterface, ArrayAccess {
             $concrete = $abstract;
         }
         if (is_string($concrete) && !class_exists($concrete)) {
-            return null;
+            throw new \RuntimeException(sprintf('class [%s] not found', $concrete));
         }
         $object = BoundMethod::newClass($concrete, $this, $parameters);
         if ($this->isShared($abstract)) {
